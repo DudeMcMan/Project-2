@@ -18,7 +18,7 @@ Mason
   Owned modules:
     CampusGraph (include/CampusGraph.h, src/CampusGraph.cpp): building and
       connection loaders, adjacency list graph, graph display, statistics,
-      breadth first search.
+      breadth first search, shortest path, and connectivity report.
     data/buildings.txt and data/connections.txt.
 
 Owen
