@@ -1,6 +1,7 @@
 
 #include <sstream>
 #include <fstream>
+#include <iomanip>
 #include "faclilitiesManager.h"
 
 string FacilitiesManager::trim(string value){
@@ -269,4 +270,34 @@ int FacilitiesManager::getFacilityCount(){
 
 vector<Facilities> FacilitiesManager::getFacilities(){
     return facilities;
+}
+void FacilitiesManager::displayCategoryReport(){
+    cout << endl << "========== FACILITY CATEGORY REPORT ==========" << endl;
+
+    if(facilities.empty()){
+        cout << "No facilities are available" << endl;
+        cout << "Total: 0" << endl;
+        return;
+    }
+
+    int total = facilities.size();
+
+    cout << left << setw(28) << "Category" << setw(8) << "Count" << "Percentage" << endl;
+
+    for(const string& category : categories){
+        int count = 0;
+
+        for(const Facilities& facility : facilities){
+            if(normalize(facility.getCategory()) == normalize(category)){
+                count++;
+            }
+        }
+
+        double percent = 100.0 * count / total;
+
+        cout << left << setw(28) << category << setw(8) << count
+             << fixed << setprecision(1) << percent << "%" << endl;
+    }
+
+    cout << left << setw(28) << "Total" << setw(8) << total << "100.0%" << endl;
 }

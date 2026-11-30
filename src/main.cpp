@@ -1,7 +1,3 @@
-// main.cpp
-// Starts the program: loads the four data files in order, prints the load
-// summaries, then runs the menu. The real work happens in the module classes.
-// Author: Ryker
 #include <iostream>
 #include <string>
 
@@ -12,12 +8,8 @@
 
 using namespace std;
 
-// ---------- input helpers (everything is read with getline) ----------
-
-// Gets set if input runs out, so the menu loop can stop instead of spinning.
 static bool inputClosed = false;
 
-// Asks a question and returns the trimmed answer. Spaces in names are fine.
 static string promptLine(const string& prompt) {
     cout << prompt;
     string line;
@@ -28,8 +20,6 @@ static string promptLine(const string& prompt) {
     return Utils::trim(line);
 }
 
-// Reads the menu choice. Prints an error and returns false if it's blank,
-// not a number, or way too long.
 static bool readChoice(int& choice) {
     string text = promptLine("Enter choice: ");
     if (inputClosed) return false;
@@ -51,37 +41,40 @@ static bool readChoice(int& choice) {
     return true;
 }
 
-// ---------- menu and loading ----------
-
 static void printMenu() {
     cout << endl;
-    cout << "===== Smart Campus Navigation and Facility Analytics (Milestone 1) =====" << endl;
+    cout << "===== Smart Campus Navigation and Facility Analytics =====" << endl;
     cout << "1. View all facilities" << endl;
     cout << "2. Search facility by ID" << endl;
-    cout << "3. View campus graph" << endl;
-    cout << "4. Display graph counts and degrees" << endl;
-    cout << "5. Find reachable buildings (BFS)" << endl;
-    cout << "6. Add department" << endl;
-    cout << "7. Search department" << endl;
-    cout << "8. Display department hierarchy" << endl;
-    cout << "9. Run preorder traversal" << endl;
+    cout << "3. Search facility by name" << endl;
+    cout << "4. Search facility by category" << endl;
+    cout << "5. View campus graph" << endl;
+    cout << "6. Display graph counts and degrees" << endl;
+    cout << "7. Find reachable buildings (BFS)" << endl;
+    cout << "8. Find shortest path (BFS)" << endl;
+    cout << "9. Add department" << endl;
+    cout << "10. Search department" << endl;
+    cout << "11. Display department hierarchy" << endl;
+    cout << "12. Preorder traversal" << endl;
+    cout << "13. Postorder traversal" << endl;
+    cout << "14. Level-order traversal" << endl;
+    cout << "15. Department statistics" << endl;
+    cout << "16. Facility category report" << endl;
+    cout << "17. Graph connectivity report" << endl;
     cout << "0. Exit" << endl;
 }
 
-// Puts the folder and file name together without doubling the slash.
 static string joinPath(const string& dir, const string& file) {
     if (dir.empty()) return file;
     char last = dir[dir.size() - 1];
     return (last == '/' || last == '\\') ? dir + file : dir + "/" + file;
 }
 
-// Summary line for departments.txt, worded like Mason's and Owen's.
 static void printSummary(const string& file, int accepted, int rejected) {
     cout << "Load Summary: " << file << " | Accepted: " << accepted
          << " | Rejected: " << rejected << endl;
 }
 
-// Option 6. If the tree is empty the first department is the root, so no parent prompt.
 static void addDepartmentFromMenu(DepartmentTree& tree) {
     string name = promptLine("Enter new department name: ");
     if (name.empty()) {
@@ -107,7 +100,7 @@ static void addDepartmentFromMenu(DepartmentTree& tree) {
 }
 
 int main(int argc, char* argv[]) {
-    // Optional folder argument, otherwise use data/.
+
     string dataDir = (argc > 1) ? argv[1] : "data";
 
     CampusGraph graph;
@@ -117,8 +110,6 @@ int main(int argc, char* argv[]) {
 
     cout << "Loading data from '" << dataDir << "'..." << endl;
 
-    // Load order matters: buildings, connections, facilities, departments.
-    // Mason's and Owen's loaders print their own warnings and summaries.
     graph.loadBuildings(joinPath(dataDir, "buildings.txt"));
     graph.loadConnections(joinPath(dataDir, "connections.txt"));
     facilities.loadFacilities(joinPath(dataDir, "facilities.txt"), graph.getBuildings());
@@ -126,7 +117,6 @@ int main(int argc, char* argv[]) {
     departments.loadFromFile(joinPath(dataDir, "departments.txt"), accepted, rejected);
     printSummary(joinPath(dataDir, "departments.txt"), accepted, rejected);
 
-    // Keep showing the menu until the user exits.
     int choice = -1;
     while (!inputClosed) {
         printMenu();
@@ -141,40 +131,82 @@ int main(int argc, char* argv[]) {
             if (!inputClosed) facilities.searchByID(id);
             break;
         }
-        case 3:
+        case 3: {
+            string name = promptLine("Enter facility name: ");
+            if (inputClosed) break;
+            if (name.empty()) cout << "Error: facility name cannot be blank." << endl;
+            else facilities.searchByName(name);
+            break;
+        }
+        case 4: {
+            string category = promptLine("Enter facility category: ");
+            if (inputClosed) break;
+            if (category.empty()) cout << "Error: category cannot be blank." << endl;
+            else facilities.searchByCatagory(category);
+            break;
+        }
+        case 5:
             graph.displayGraph();
             break;
-        case 4:
+        case 6:
             graph.displayStatistics();
             break;
-        case 5: {
+        case 7: {
             string start = promptLine("Enter starting building: ");
             if (inputClosed) break;
             if (start.empty()) cout << "Error: building name cannot be blank." << endl;
             else graph.breadthFirstSearch(start);
             break;
         }
-        case 6:
+        case 8: {
+            string start = promptLine("Enter starting building: ");
+            if (inputClosed) break;
+            if (start.empty()) {
+                cout << "Error: building name cannot be blank." << endl;
+                break;
+            }
+            string destination = promptLine("Enter destination building: ");
+            if (inputClosed) break;
+            if (destination.empty()) cout << "Error: building name cannot be blank." << endl;
+            else graph.findShortestPath(start, destination);
+            break;
+        }
+        case 9:
             addDepartmentFromMenu(departments);
             break;
-        case 7: {
+        case 10: {
             string name = promptLine("Enter department name to search: ");
             if (inputClosed) break;
             if (name.empty()) cout << "Error: department name cannot be blank." << endl;
             else departments.displaySearchResult(name);
             break;
         }
-        case 8:
+        case 11:
             departments.displayHierarchy();
             break;
-        case 9:
+        case 12:
             departments.displayPreorder();
+            break;
+        case 13:
+            departments.displayPostorder();
+            break;
+        case 14:
+            departments.displayLevelOrder();
+            break;
+        case 15:
+            departments.displayStatistics();
+            break;
+        case 16:
+            facilities.displayCategoryReport();
+            break;
+        case 17:
+            graph.displayConnectivityReport();
             break;
         case 0:
             cout << "Goodbye." << endl;
             return 0;
         default:
-            cout << "Error: " << choice << " is not on the menu. Enter a number from 0 to 9." << endl;
+            cout << "Error: " << choice << " is not on the menu. Enter a number from 0 to 17." << endl;
         }
     }
     return 0;

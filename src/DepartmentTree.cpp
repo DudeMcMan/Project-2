@@ -1,17 +1,14 @@
-// DepartmentTree.cpp
-// Department tree code. The header says what each function does.
-// Author: Ryker
 #include "../include/DepartmentTree.h"
 #include "../include/Utils.h"
 
 #include <fstream>
 #include <iostream>
+#include <queue>
 
 using namespace std;
 
 DepartmentTree::DepartmentTree() : root(nullptr), count(0) {}
 
-// Frees every node, children first.
 DepartmentTree::~DepartmentTree() {
     destroy(root);
 }
@@ -26,7 +23,6 @@ bool DepartmentTree::isEmpty() const { return root == nullptr; }
 
 int DepartmentTree::size() const { return count; }
 
-// Walks the tree looking for a name, ignoring case.
 DepartmentNode* DepartmentTree::findNode(const string& name) const {
     if (root == nullptr) return nullptr;
     vector<DepartmentNode*> stack;
@@ -44,7 +40,6 @@ const DepartmentNode* DepartmentTree::find(const string& name) const {
     return findNode(Utils::trim(name));
 }
 
-// Makes a node and hooks it in as the parent's last child (or as the root).
 void DepartmentTree::attach(DepartmentNode* parent, const string& name) {
     DepartmentNode* node = new DepartmentNode(name);
     if (parent == nullptr) {
@@ -69,7 +64,7 @@ bool DepartmentTree::addDepartment(const string& rawName, const string& rawParen
         reason = "duplicate department name '" + name + "'";
         return false;
     }
-    if (root == nullptr) {          // empty tree, so this one is the root
+    if (root == nullptr) {
         attach(nullptr, name);
         return true;
     }
@@ -114,7 +109,7 @@ void DepartmentTree::loadFromFile(const string& path, int& accepted, int& reject
         } else if (findNode(f[0]) != nullptr) {
             reason = "duplicate department name '" + f[0] + "'";
         } else if (root == nullptr) {
-            // The first good line has to be the root, with NONE as its parent.
+
             if (!Utils::equalsIgnoreCase(f[1], "NONE"))
                 reason = "first department must be the root with parent NONE";
             else
@@ -197,4 +192,86 @@ void DepartmentTree::displayPreorder() const {
         cout << seq[i];
     }
     cout << endl;
+}
+
+static void printSequence(const string& label, const vector<string>& seq) {
+    cout << label << ": ";
+    for (size_t i = 0; i < seq.size(); ++i) {
+        if (i > 0) cout << ", ";
+        cout << seq[i];
+    }
+    cout << endl;
+}
+
+void DepartmentTree::postorderCollect(const DepartmentNode* node, vector<string>& out) const {
+    for (size_t i = 0; i < node->children.size(); ++i)
+        postorderCollect(node->children[i], out);
+    out.push_back(node->name);
+}
+
+vector<string> DepartmentTree::postorderList() const {
+    vector<string> out;
+    if (root != nullptr) postorderCollect(root, out);
+    return out;
+}
+
+void DepartmentTree::displayPostorder() const {
+    if (root == nullptr) {
+        cout << "No departments are loaded." << endl;
+        return;
+    }
+    printSequence("Postorder", postorderList());
+}
+
+vector<string> DepartmentTree::levelOrderList() const {
+    vector<string> out;
+    if (root == nullptr) return out;
+    queue<const DepartmentNode*> pending;
+    pending.push(root);
+    while (!pending.empty()) {
+        const DepartmentNode* cur = pending.front();
+        pending.pop();
+        out.push_back(cur->name);
+        for (size_t i = 0; i < cur->children.size(); ++i)
+            pending.push(cur->children[i]);
+    }
+    return out;
+}
+
+void DepartmentTree::displayLevelOrder() const {
+    if (root == nullptr) {
+        cout << "No departments are loaded." << endl;
+        return;
+    }
+    printSequence("Level-order", levelOrderList());
+}
+
+int DepartmentTree::countLeaves(const DepartmentNode* node) const {
+    if (node->children.empty()) return 1;
+    int total = 0;
+    for (size_t i = 0; i < node->children.size(); ++i)
+        total += countLeaves(node->children[i]);
+    return total;
+}
+
+int DepartmentTree::heightOf(const DepartmentNode* node) const {
+    int tallest = 0;
+    for (size_t i = 0; i < node->children.size(); ++i) {
+        int h = 1 + heightOf(node->children[i]);
+        if (h > tallest) tallest = h;
+    }
+    return tallest;
+}
+
+void DepartmentTree::displayStatistics() const {
+    if (root == nullptr) {
+        cout << "No departments are loaded." << endl;
+        cout << "Total departments: 0" << endl;
+        cout << "Leaf departments: 0" << endl;
+        cout << "Tree height: N/A" << endl;
+        return;
+    }
+    cout << "Total departments: " << count << endl;
+    cout << "Leaf departments: " << countLeaves(root) << endl;
+    cout << "Tree height: " << heightOf(root) << endl;
 }
