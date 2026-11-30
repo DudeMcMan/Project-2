@@ -25,6 +25,9 @@ public:
     void displayStatistics();
     void breadthFirstSearch(string startBuilding);
 
+    void findShortestPath(string startBuilding, string destinationBuilding);
+    void displayConnectivityReport();
+
     vector<string> getBuildings();
     int getBuildingCount();
     int getConnectionCount();
