@@ -75,12 +75,10 @@ void CampusGraph::loadBuildings(string fileName) {
 
         line = trim(line);
 
-        
         if (line.empty() || line[0] == '#') {
             continue;
         }
 
-       
         if (findBuilding(line) != -1) {
             cout << "WARNING: " << fileName
                  << " line " << lineNumber
@@ -124,12 +122,10 @@ void CampusGraph::loadConnections(string fileName) {
 
         line = trim(line);
 
-        
         if (line.empty() || line[0] == '#') {
             continue;
         }
 
-       
         size_t separator = line.find('|');
 
         if (separator == string::npos ||
@@ -156,7 +152,6 @@ void CampusGraph::loadConnections(string fileName) {
         int first = findBuilding(firstName);
         int second = findBuilding(secondName);
 
-        
         if (first == -1 || second == -1) {
             cout << "WARNING: " << fileName
                  << " line " << lineNumber
@@ -165,7 +160,6 @@ void CampusGraph::loadConnections(string fileName) {
             continue;
         }
 
-       
         if (first == second) {
             cout << "WARNING: " << fileName
                  << " line " << lineNumber
@@ -174,7 +168,6 @@ void CampusGraph::loadConnections(string fileName) {
             continue;
         }
 
-       
         if (hasConnection(first, second)) {
             cout << "WARNING: " << fileName
                  << " line " << lineNumber
@@ -183,7 +176,6 @@ void CampusGraph::loadConnections(string fileName) {
             continue;
         }
 
-       
         adjacencyList[first].push_back(second);
         adjacencyList[second].push_back(first);
 
@@ -259,7 +251,6 @@ void CampusGraph::breadthFirstSearch(string startBuilding) {
 
     queue<int> searchQueue;
 
-    
     visited[start] = true;
     distance[start] = 0;
     searchQueue.push(start);
@@ -278,7 +269,6 @@ void CampusGraph::breadthFirstSearch(string startBuilding) {
 
         reachable++;
 
-        
         for (int neighbor : adjacencyList[current]) {
             if (!visited[neighbor]) {
                 visited[neighbor] = true;
@@ -290,6 +280,170 @@ void CampusGraph::breadthFirstSearch(string startBuilding) {
 
     cout << "Reachable Count: " << reachable
          << " out of " << buildings.size() << endl;
+}
+
+
+// Finds the shortest path between two buildings using BFS.
+void CampusGraph::findShortestPath(string startBuilding,
+                                    string destinationBuilding) {
+    cout << endl << "========== SHORTEST PATH ==========" << endl;
+
+    int start = findBuilding(startBuilding);
+    int destination = findBuilding(destinationBuilding);
+
+    if (start == -1) {
+        cout << "ERROR: Starting building not found: "
+             << startBuilding << endl;
+        return;
+    }
+
+    if (destination == -1) {
+        cout << "ERROR: Destination building not found: "
+             << destinationBuilding << endl;
+        return;
+    }
+
+    vector<bool> visited(buildings.size(), false);
+    vector<int> parent(buildings.size(), -1);
+
+    queue<int> searchQueue;
+
+    visited[start] = true;
+    searchQueue.push(start);
+
+    while (!searchQueue.empty()) {
+        int current = searchQueue.front();
+        searchQueue.pop();
+
+        if (current == destination) {
+            break;
+        }
+
+        for (int neighbor : adjacencyList[current]) {
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                parent[neighbor] = current;
+                searchQueue.push(neighbor);
+            }
+        }
+    }
+
+    if (!visited[destination]) {
+        cout << "No path exists between "
+             << buildings[start] << " and "
+             << buildings[destination] << "." << endl;
+        return;
+    }
+
+    vector<int> path;
+    int current = destination;
+
+    while (current != -1) {
+        path.push_back(current);
+        current = parent[current];
+    }
+
+    cout << "Shortest Path:" << endl;
+
+    for (int i = path.size() - 1; i >= 0; i--) {
+        cout << buildings[path[i]] << endl;
+    }
+
+    cout << "Number of Connections: "
+         << path.size() - 1 << endl;
+}
+
+
+// Displays information about the connected components of the graph.
+void CampusGraph::displayConnectivityReport() {
+    cout << endl << "========== CONNECTIVITY REPORT ==========" << endl;
+
+    int totalBuildings = getBuildingCount();
+    int totalConnections = getConnectionCount();
+
+    cout << "Total Buildings: " << totalBuildings << endl;
+    cout << "Total Connections: " << totalConnections << endl;
+
+    if (buildings.empty()) {
+        cout << "Highest Degree: None" << endl;
+        cout << "Isolated Buildings: None" << endl;
+        cout << "Connected Components: 0" << endl;
+        return;
+    }
+
+    int highestDegree = 0;
+
+    for (int i = 0; i < buildings.size(); i++) {
+        if (adjacencyList[i].size() > highestDegree) {
+            highestDegree = adjacencyList[i].size();
+        }
+    }
+
+    cout << "Highest Degree (" << highestDegree << "): ";
+
+    bool firstHighest = true;
+
+    for (int i = 0; i < buildings.size(); i++) {
+        if (adjacencyList[i].size() == highestDegree) {
+            if (!firstHighest) {
+                cout << ", ";
+            }
+
+            cout << buildings[i];
+            firstHighest = false;
+        }
+    }
+
+    cout << endl;
+
+    cout << "Isolated Buildings: ";
+
+    bool foundIsolated = false;
+
+    for (int i = 0; i < buildings.size(); i++) {
+        if (adjacencyList[i].empty()) {
+            if (foundIsolated) {
+                cout << ", ";
+            }
+
+            cout << buildings[i];
+            foundIsolated = true;
+        }
+    }
+
+    if (!foundIsolated) {
+        cout << "None";
+    }
+
+    cout << endl;
+
+    vector<bool> visited(buildings.size(), false);
+    int components = 0;
+
+    for (int i = 0; i < buildings.size(); i++) {
+        if (!visited[i]) {
+            components++;
+
+            queue<int> searchQueue;
+
+            visited[i] = true;
+            searchQueue.push(i);
+
+            while (!searchQueue.empty()) {
+                int current = searchQueue.front();
+                searchQueue.pop();
+
+                for (int neighbor : adjacencyList[current]) {
+                    if (!visited[neighbor]) {
+                        visited[neighbor] = true;
+                        searchQueue.push(neighbor);
+                    }
+                }
+            }
+        }
+    }
+
+    cout << "Connected Components: " << components << endl;
 }
 
 
