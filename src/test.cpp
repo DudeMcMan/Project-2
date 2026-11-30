@@ -12,7 +12,7 @@ int main(){
     manager.loadFacilities("data/facilities.txt", acceptedBuildings);
 
     int choice;
-    string searchID;
+    string searchInput;
 
     do{
         cout << endl << "========== CAMPUS FACILITY SYSTEM ==========" << endl;
@@ -32,16 +32,30 @@ int main(){
 
             case 2:
                 cout << "Enter Facility ID: ";
-                cin >> searchID;
+                getline(cin, searchInput);
 
-                manager.searchByID(searchID);
+                manager.searchByID(searchInput);
                 break;
 
             case 3:
-                manager.displayHashStatistics();
+                cout << "Enter Complete Facility Name: ";
+                getline(cin, searchInput);
+
+                manager.searchByID(searchInput);
                 break;
 
             case 4:
+                cout << "Enter Complete Category: ";
+                getline(cin, searchInput);
+
+                manager.searchByID(searchInput);
+                break;
+
+            case 5:
+                manager.displayHashStatistics();
+                break;
+
+            case 6:
                 cout << "Exiting program.\n";
                 break;
 
@@ -49,7 +63,7 @@ int main(){
                 cout << "Invalid choice. Try again.\n";
         }
 
-    }while(choice != 4);
+    }while(choice != 6);
 
     return 0;
 }

@@ -15,12 +15,12 @@ class Facilities{
     public:
         Facilities(string facilityID, string facilityName, string facilityBuilding, string facilityCategory);
 
-        string getID();
-        string getName();
-        string getBuilding();
-        string getCategory();
+        string getID() const;
+        string getName() const;
+        string getBuilding() const;
+        string getCategory() const;
 
-        void display();
+        void display() const;
 };
 
 
