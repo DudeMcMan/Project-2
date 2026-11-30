@@ -19,13 +19,17 @@ class FacilitiesManager{
 
         bool validID(string id);
 
-        string findBuilding(string building, vector<string> acceptedBuildings);
+        string findBuilding(string building, const vector<string>& acceptedBuildings);
 
-        void loadFacilities(string fileName, vector<string> acceptedBuildings);
+        void loadFacilities(string fileName, const vector<string>& acceptedBuildings);
 
         void displayFacilities();
 
         void searchByID(string id);
+
+        void searchByName(string name);
+
+        void searchByCatagory(string category);
 
         void displayHashStatistics();
 

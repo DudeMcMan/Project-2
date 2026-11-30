@@ -31,14 +31,14 @@ int FacilitiesHashTable::hashFunction(string key){
 }
 
 //insert a facility ID into the hash table
-bool FacilitiesHashTable::insert(string key, int facilityIndex, vector<Facilities> facility){
+bool FacilitiesHashTable::insert(string key, int facilityIndex, const vector<Facilities>& facilities){
     key = normalize(key);
 
     int index = hashFunction(key);
 
     //check for duplicate IDs
     for(int existingIndex : table[index]){
-        if(facility[existingIndex].getID() == key){
+        if(facilities[existingIndex].getID() == key){
             return false;
         }
     }
@@ -56,7 +56,7 @@ bool FacilitiesHashTable::insert(string key, int facilityIndex, vector<Facilitie
 }
 
 //search for an ID using the hash table
-int FacilitiesHashTable::search(string key, vector<Facilities> facilities){
+int FacilitiesHashTable::search(string key, const vector<Facilities>& facilities){
 
     key = normalize(key);
 
@@ -71,7 +71,7 @@ int FacilitiesHashTable::search(string key, vector<Facilities> facilities){
     return -1;
 }
 
-bool FacilitiesHashTable::contains(string key, vector<Facilities> facilities){
+bool FacilitiesHashTable::contains(string key, const vector<Facilities>& facilities){
     return search(key, facilities) != -1;
 }
 

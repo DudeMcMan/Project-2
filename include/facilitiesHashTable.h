@@ -21,11 +21,11 @@ class FacilitiesHashTable{
         string normalize(string key);
         int hashFunction(string key);
 
-        bool insert(string key, int facilityIndex, vector<Facilities> facilities);
+        bool insert(string key, int facilityIndex, const vector<Facilities>& facilities);
 
-        int search(string key, vector<Facilities> facilities);
+        int search(string key, const vector<Facilities>& facilities);
 
-        bool contains(string key, vector<Facilities> facilities);
+        bool contains(string key, const vector<Facilities>& facilities);
 
         int getCapacity();
         int getEntries();

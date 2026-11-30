@@ -1,5 +1,5 @@
 DESIGN DOCUMENT
-Smart Campus Navigation and Facility Analytics System (Milestone 1)
+Smart Campus Navigation and Facility Analytics System
 
 HASH TABLE (facilities)
 -----------------------

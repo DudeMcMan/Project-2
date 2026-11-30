@@ -43,7 +43,7 @@ bool FacilitiesManager::validID(string id){
 }
 
 //find accept building and return its official spelling
-string FacilitiesManager::findBuilding(string building, vector<string> acceptedBuildings){
+string FacilitiesManager::findBuilding(string building, const vector<string>& acceptedBuildings){
     string target = normalize(building);
     
     for(string accepted : acceptedBuildings){
@@ -55,7 +55,7 @@ string FacilitiesManager::findBuilding(string building, vector<string> acceptedB
     return "";
 }
 
-void FacilitiesManager::loadFacilities(string fileName, vector<string> acceptedBuildings){
+void FacilitiesManager::loadFacilities(string fileName, const vector<string>& acceptedBuildings){
     ifstream file(fileName);
 
     int accepted = 0;
@@ -200,6 +200,59 @@ void FacilitiesManager::searchByID(string id){
     cout << "Facility Found" << endl;
 
     facilities[index].display();
+}
+
+void FacilitiesManager::searchByName(string name){
+    name = normalize(name);
+
+    cout << endl << "========== SEARCH BY FACILITY NAME ==========" << endl;
+
+    if(name.empty()){
+        cout << "Facility name cannot be empty" << endl;
+        return;
+    }
+
+    int matchCount = 0;
+
+    //scan facilitiesin origional file order
+    for(const Facilities& facility : facilities){
+        if(normalize(facility.getName()) == name){
+            facility.display();
+            matchCount++;
+        }
+    }
+
+    if(matchCount == 0){
+        cout << "No facilities found with that exact name" << endl;
+    }
+
+    cout << "Total Matcges: " << matchCount << endl;
+}
+
+void FacilitiesManager::searchByCatagory(string category){
+    category = normalize(category);
+
+    cout << endl << "========== SEARCH BY CATEGORY ==========" << endl;
+
+    if(category.empty()){
+        cout << "Category cannot be empty" << endl;
+        return;
+    }
+
+    int matchCount = 0;
+
+    for(const Facilities& facility : facilities){
+        if(normalize(facility.getCategory()) == category){
+            facility.display();
+            matchCount++;
+        }
+    }
+
+    if(matchCount == 0){
+        cout << "No facilities found in that exact category" << endl;
+    }
+
+    cout << "Total Matches: " << matchCount << endl;
 }
 
 void FacilitiesManager::displayHashStatistics(){

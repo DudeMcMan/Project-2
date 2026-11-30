@@ -25,12 +25,14 @@ Owen
   Owned modules:
     Facilities, FacilitiesHashTable and FacilitiesManager (include/ and src/
       files with those names): facility record, custom hash table with
-      separate chaining, collision counting, facility loader, display and
-      search by ID.
+      separate chaining, collision counting, facility loader, display,
+      search by ID, name, and category
     data/facilities.txt.
+  The facilities manager wasn't too terribly hard. The main bug I found was
+    keeping track of const variables.
 
 Shared work
-  Reviewing each other's code against the Milestone 1 requirements.
+  Reviewing each other's code against the project requirements.
   Merging all three branches into the integration branch and fixing the
   compile warnings found when the pieces were put together.
   Testing the combined program on CELL.
