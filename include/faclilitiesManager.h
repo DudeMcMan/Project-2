@@ -31,6 +31,8 @@ class FacilitiesManager{
 
         void searchByCatagory(string category);
 
+        void displayCategoryReport();
+
         void displayHashStatistics();
 
         int getFacilityCount();
